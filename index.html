@@ -94,6 +94,18 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
   .items li{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* shopping sessions */
+.shop-session{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:0 0 14px;padding:16px 18px}
+.shop-session h3{font:700 21px/1.35 var(--serif);margin:0 0 4px}
+.shop-session .session-meta{font-size:13px;color:var(--muted);margin:0 0 10px}
+.shop-session .list{margin-top:8px}
+.shop-tip{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 14px}
+.shop-tip h3{font:700 20px/1.35 var(--serif);margin:0 0 8px}
+.shop-tip li{margin:6px 0}
+.day-shoplinks{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:4px}
+.day-shoplinks a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;text-decoration:none}
+
 </style>
 </head>
 <body>
@@ -168,14 +180,36 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
 
 <section id="shop">
   <h2>购物</h2>
-  <p class="sub">想逛的店，共 <span id="shoptotal">0</span> 处。数据和餐厅清单在同一个 CSV 里，分类写成“活动/购物”的行会显示在这里。</p>
-  <ul class="list" id="shoplist"></ul>
-  <p class="empty" id="shopempty" hidden>还没有购物的地点。</p>
+  <p class="sub">按区域和实际地址拆分成独立购物段。每日行程里的快捷入口可以直接跳到对应区域；每家店都可打开 Google / Naver 地图。</p>
+  <div id="shopSessions"></div>
+  <div class="shop-tip">
+    <h3>购物顺序：先比免税店，再逛专卖店 / 百货</h3>
+    <p>这条顺序适合香水、护肤彩妆、墨镜等品牌商品：先用免税店价格作基准，再决定是否去品牌店或百货买。不要把帖子里的价格当成固定价，实际要比较当天汇率、会员折扣、优惠券、品牌是否参加活动，以及提货便利性。</p>
+    <ul>
+      <li><b>免税店 vs 退税店：</b>免税店购买时就是免税价；普通退税店通常先付含税价，再按规定办理退税，两者不是同一套流程。</li>
+      <li><b>护照和航班：</b>去市区免税店购物前带本人护照及可查询的出境航班信息。网上免税店订单要按出境信息填写，机场提货通常需出示护照、登机牌和提货凭证。</li>
+      <li><b>机场提货留空间：</b>网上免税店及部分进口品牌商品可能要在离境机场指定提货点领取；预留提货时间，手提行李也要留空间。具体以订单的提货说明为准。</li>
+      <li><b>退税门槛：</b>韩国官方旅游信息目前列出的事后退税单笔最低金额为₩15,000；即时退税还有单笔及全程总额限制。便利店并非每家店、每件商品都参加，付款前先确认 Tax Refund 标识并出示护照。</li>
+      <li><b>会员等级别想当然：</b>新罗、新世界的会员等级和优惠以各自官方规则为准。机票并不等于自动获得长期金卡；不要仅凭社交平台帖子操作注册或绑定护照，先向门店客服确认你的护照、航班和现有账号是否符合申请条件。</li>
+      <li><b>团号 / 返点：</b>帖子提到的团号返利并非官方通用退税规则，也未找到足以确认其适用范围的官方说明。不要为了返点提供护照资料或支付代办费，结账前要求对方书面说明返利条件、收款方和退款规则。</li>
+      <li><b>商场楼层与优惠券：</b>百货层、免税层可能是不同经营主体，折扣、退税和返点规则也不同。到店后看清楼层标识并向柜台确认；汝矣岛现代、江南现代等具体品牌/优惠券限制，以当天店内公告为准。</li>
+    </ul>
+    <p class="session-meta">价格案例、Olive Young集合柜台折扣、商场楼层返点、团号等细节来自你提供的社交帖子摘要，尚未逐项核实，页面已将其作为购物提醒而非保证优惠。</p>
+  </div>
+  <div class="shop-tip">
+    <h3>官方信息核对</h3>
+    <ul>
+      <li><a href="https://www.shilladutyfree.cn/comm/kr/zh/shoppingGuideStep1" target="_blank" rel="noopener">新罗免税店购物准备 / 会员等级</a>：会员等级按官方评定标准及完成提货的消费积分计算，优惠可能有品牌除外。</li>
+      <li><a href="https://www.shilladutyfree.cn/comm/kr/zh/shoppingGuideStep2" target="_blank" rel="noopener">新罗免税店购物与机场提货指南</a>：查看订单、出境信息、护照和登机牌等提货要求。</li>
+      <li><a href="https://www.shinsegaedf.com/store/cn/membershipJoin" target="_blank" rel="noopener">新世界免税店会员申请</a>：官方页面列出门店客服中心申请流程及护照认证。</li>
+      <li><a href="https://chinese.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=489&vcontsId=140914" target="_blank" rel="noopener">韩国旅游发展局：免税与退税制度</a>：核对退税资格、金额门槛和机场流程。</li>
+    </ul>
+  </div>
 </section>
 
 
 
-<footer>最后更新 2026年11月27日。行程是草稿，随时会调整。</footer>
+<footer>最后更新 2026年11月27日。购物地点按区域拆分；营业时间、库存、会员权益和活动以到店及官方最新信息为准。</footer>
 </div>
 
 <script>
@@ -292,6 +326,12 @@ DAYS.forEach(d => {
   det.append(el("summary",{},[
     el("span",{class:"date",text:d.date}), el("span",{class:"wk",text:d.wk}), el("span",{class:"theme",text:d.theme})
   ]));
+  const jumpMap={"12月5日":[["西村购物","seochon"],["明洞购物","myeongdong"]],"12月6日":[["新沙 / 狎鸥亭购物","apgujeong-sinsa"]]};
+  if(jumpMap[d.date]){
+    const jumps=el("div",{class:"day-shoplinks"});
+    jumpMap[d.date].forEach(([label,id])=>jumps.append(el("a",{href:"#shop-"+id,text:"↗ "+label})));
+    det.querySelector("summary").append(jumps);
+  }
   const ul = el("ul",{class:"items"});
   d.items.forEach(it => {
     const body = el("p",{class:"what"});
@@ -349,14 +389,29 @@ function render(){
   emptyEl.hidden = rows.length>0;
 }
 function setupShop(rows){
-  const ul = document.getElementById("shoplist");
+  const root = document.getElementById("shopSessions");
+  const ids = [...new Set(rows.map(r=>r[4]).filter(Boolean))];
+  const labels = {
+    "seochon":["西村 / 景福宫附近","12月5日｜景福宫、西村行程可顺路安排"],
+    "myeongdong":["明洞 / 新世界百货","12月5日｜傍晚明洞购物；旗舰店与百货分店请按实际目标选择"],
+    "apgujeong-sinsa":["狎鸥亭 / 新沙","12月6日｜新沙买鞋后前往狎鸥亭罗德奥及现代百货"],
+    "yeouido-hyundai":["汝矣岛现代百货","灵活安排｜目前未固定到每日行程，单独预留半天更从容"],
+    "hannam":["汉南洞","灵活安排｜目前未固定到每日行程"]
+  };
   document.getElementById("shoptotal").textContent = rows.length;
   document.getElementById("shopempty").hidden = rows.length>0;
-  ul.replaceChildren(...rows.map(r => el("li",{},[
-    el("span",{class:"n",text:r[0]}),
-    goLink(r[1] || r[0]),
-    ...(r[3] ? [el("span",{class:"note",text:r[3]})] : [])
-  ])));
+  root.replaceChildren(...ids.map(id=>{
+    const group=rows.filter(r=>r[4]===id), meta=labels[id]||[id,"灵活安排"];
+    const card=el("div",{class:"shop-session",id:"shop-"+id});
+    card.append(el("h3",{text:meta[0]}),el("p",{class:"session-meta",text:meta[1]}));
+    if(group[0][5]) card.append(el("p",{class:"session-meta",text:"区域 / 地址参考："+group[0][5]}));
+    const ul=el("ul",{class:"list"});
+    group.forEach(r=>ul.append(el("li",{},[
+      el("span",{class:"n",text:r[0]}),goLink(r[1]||r[0]),
+      ...(r[3]?[el("span",{class:"note",text:r[3]} )]:[])
+    ])));
+    card.append(ul); root.append(card); return card;
+  }));
 }
 function setup(){
   document.getElementById("total").textContent = FOOD.length;
@@ -375,10 +430,10 @@ fetch("Seoulrestaurants.csv",{cache:"no-cache"})
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(t => {
     FOOD = parseCSV(t).slice(1)
-      .map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||""])
+      .map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||"", r[4]||"", r[5]||"", r[6]||""])
       .filter(r => r[0].trim() && !r[2].startsWith("住宿/") && !r[2].startsWith("活动"));
     setup();
-    setupShop(parseCSV(t).slice(1).map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||""]).filter(r => r[0].trim() && (r[2]==="活动/购物" || r[2].startsWith("购物"))));
+    setupShop(parseCSV(t).slice(1).map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||"", r[4]||"", r[5]||"", r[6]||""]).filter(r => r[0].trim() && (r[2]==="活动/购物" || r[2].startsWith("购物"))));
   })
   .catch(() => {
     document.getElementById("total").textContent = "0";
