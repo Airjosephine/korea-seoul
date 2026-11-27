@@ -108,7 +108,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
 .shop-tip h3{font:700 20px/1.35 var(--serif);margin:0 0 8px}
 .shop-tip li{margin:6px 0}
 .day-shoplinks{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:4px}
-.day-shoplinks a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;text-decoration:none}
+.day-shoplinks a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;text-decoration:none}.shop-session{scroll-margin-top:18px}
 
 </style>
 </head>
@@ -184,7 +184,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
 
 <section id="shop">
   <h2>购物</h2>
-  <p class="sub">按区域和实际地址拆分成独立购物段。每日行程里的快捷入口可以直接跳到对应区域；Google Maps 链接按店名和分店定位；已核实的 Google 评分会标出，未核实的请点进地图查看实时评分。</p>
+  <p class="sub">完整保留购物店铺清单，并按区域分组展示；每个区域内仍有和餐厅清单类似的逐店列表、地址/备注、Google Maps 与 Naver Maps 链接及评分。每日行程里的快捷入口可跳到对应区域。</p>
   <div id="shopSessions"></div>
   <div class="shop-tip">
     <h3>购物顺序：先比免税店，再逛专卖店 / 百货</h3>
@@ -334,7 +334,7 @@ DAYS.forEach(d => {
   if(jumpMap[d.date]){
     const jumps=el("div",{class:"day-shoplinks"});
     jumpMap[d.date].forEach(([label,id])=>jumps.append(el("a",{href:"#shop-"+id,text:"↗ "+label})));
-    det.querySelector("summary").append(jumps);
+    det.append(jumps);
   }
   const ul = el("ul",{class:"items"});
   d.items.forEach(it => {
@@ -394,18 +394,38 @@ function render(){
 }
 function setupShop(rows){
   const root = document.getElementById("shopSessions");
-  const ids = [...new Set(rows.map(r=>r[4]).filter(Boolean))];
+  const normalized = rows.map(r => {
+    const x = [...r];
+    // Do not lose any shopping rows when a session ID is missing in the CSV.
+    if (!x[4]) {
+      const v = (x[0] + " " + x[1]).toLowerCase();
+      if (v.includes("明洞") || v.includes("myeongdong") || v.includes("신세계")) {
+        x[4] = "myeongdong"; x[5] = "明洞 / 新世界百货｜서울 중구 소공로 63"; x[6] ||= "灵活安排";
+      } else if (v.includes("汝矣岛") || v.includes("더현대")) {
+        x[4] = "yeouido-hyundai"; x[5] = "汝矣岛｜서울 영등포구 여의대로 108"; x[6] ||= "灵活安排";
+      } else if (v.includes("汉南") || v.includes("한남")) {
+        x[4] = "hannam"; x[5] = "汉南洞｜서울 용산구 이태원로 일대"; x[6] ||= "灵活安排";
+      } else if (v.includes("西村") || v.includes("서촌") || v.includes("景福宫")) {
+        x[4] = "seochon"; x[5] = "西村 / 景福宫附近"; x[6] ||= "灵活安排";
+      } else {
+        x[4] = "other-shopping"; x[5] = "其他购物地点"; x[6] ||= "灵活安排";
+      }
+    }
+    return x;
+  });
+  const ids = [...new Set(normalized.map(r=>r[4]).filter(Boolean))];
   const labels = {
     "seochon":["西村 / 景福宫附近","12月5日｜景福宫、西村行程可顺路安排"],
-    "myeongdong":["明洞 / 新世界百货","12月5日｜傍晚明洞购物；旗舰店与百货分店请按实际目标选择"],
+    "myeongdong":["明洞 / 新世界百货","12月5日｜傍晚明洞购物；新世界百货与街区店铺可一起安排"],
     "apgujeong-sinsa":["狎鸥亭 / 新沙","12月6日｜新沙买鞋后前往狎鸥亭罗德奥及现代百货"],
     "yeouido-hyundai":["汝矣岛现代百货","灵活安排｜目前未固定到每日行程，单独预留半天更从容"],
-    "hannam":["汉南洞","灵活安排｜目前未固定到每日行程"]
+    "hannam":["汉南洞","灵活安排｜目前未固定到每日行程"],
+    "other-shopping":["其他购物地点","灵活安排｜请出发前核对具体分店"]
   };
-  document.getElementById("shoptotal").textContent = rows.length;
-  document.getElementById("shopempty").hidden = rows.length>0;
+  document.getElementById("shoptotal").textContent = normalized.length;
+  document.getElementById("shopempty").hidden = normalized.length>0;
   root.replaceChildren(...ids.map(id=>{
-    const group=rows.filter(r=>r[4]===id), meta=labels[id]||[id,"灵活安排"];
+    const group=normalized.filter(r=>r[4]===id), meta=labels[id]||[id,"灵活安排"];
     const card=el("div",{class:"shop-session",id:"shop-"+id});
     card.append(el("h3",{text:meta[0]}),el("p",{class:"session-meta",text:meta[1]}));
     if(group[0][5]) card.append(el("p",{class:"session-meta",text:"区域 / 地址参考："+group[0][5]}));
@@ -413,13 +433,25 @@ function setupShop(rows){
     group.forEach(r=>{
       const title=el("span",{class:"n"});
       title.append(r[0]);
-      if(r[8]) title.append(el("span",{class:"shop-rating",title:r[9]||"Google Maps评分"},[el("span",{class:"star",text:"★"}),el("b",{text:r[8]}),"/5"]));
+      if(r[8]) title.append(el("span",{class:"shop-rating",title:r[9]||"Google Maps评分"},[
+        el("span",{class:"star",text:"★"}),el("b",{text:r[8]}),"/5"
+      ]));
       const links=el("span",{class:"golinks"});
-      const mapUrl=r[7]||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r[0]+" Seoul"));
-      links.append(el("a",{href:mapUrl,target:"_blank",rel:"noopener",text:"Google Maps 店铺"}),nvLink(r[1]||r[0]));
-      ul.append(el("li",{},[title,links,...(r[3]?[el("span",{class:"note",text:r[3]} )]:[]),...(r[9]?[el("span",{class:"note",text:r[9]} )]:[])]));
+      // Google Maps search must use the shop name only, never the street address.
+      // This opens Google's place search/results so the user can view the business profile,
+      // ratings, photos and menu when Google has that information.
+      const mapSearchName = r[10] || r[0];
+      const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapSearchName);
+      links.append(el("a",{href:mapUrl,target:"_blank",rel:"noopener",text:"Google Maps 店铺详情"}),nvLink(r[1]||r[0]));
+      ul.append(el("li",{},[
+        title,links,
+        ...(r[3]?[el("span",{class:"note",text:r[3]})]:[]),
+        ...(r[9]?[el("span",{class:"note",text:r[9]})]:[])
+      ]));
     });
-    card.append(ul); root.append(card); return card;
+    card.append(el("p",{class:"session-meta",text:`共 ${group.length} 个购物地点`}),ul);
+    root.append(card);
+    return card;
   }));
 }
 function setup(){
@@ -435,6 +467,8 @@ function setup(){
   render();
 }
 qEl.addEventListener("input",render);
+const SHOP_FALLBACK = [["狎鸥亭现代百货", "서울특별시 강남구 압구정로 165", "活动/购物", "百货商场；可结合狎鸥亭、岛山公园一带安排 活动/装饰日期：2026-11-01至2026-12-31", "apgujeong-sinsa", "狎鸥亭｜서울 강남구 압구정로 165", "12月6日", "https://www.google.com/maps/search/?api=1&query=The%20Hyundai%20Department%20Store%20Apgujeong%20Main%20Store", "4.3", "Google Maps 搜索结果；2026-11 查询", "The Hyundai Department Store Apgujeong Main Store"], ["Stussy Seoul（狎鸥亭）", "Stussy Seoul 압구정", "活动/购物", "首尔唯一直营店，有首尔城市限定系列。狎鸥亭罗德奥站5号口步行8到10分钟；11:00-20:00全年无休；B1滑板配件、1楼主卖场（限定款单独陈列）、2楼咖啡区。不能退税，微信支付说法不一，带信用卡兜底；开门早到或18点后排队更短。同一条街顺路：Supreme、Palace，三家约2小时", "apgujeong-sinsa", "狎鸥亭罗德奥 / 新沙｜압구정로데오역 일대", "12月6日", "https://www.google.com/maps/search/?api=1&query=STUSSY%20Seoul%20Apgujeong", "2.7", "Google Maps 搜索结果；2026-11 查询", "STUSSY Seoul Apgujeong"], ["Supreme Seoul（狎鸥亭）", "Supreme 압구정", "活动/购物", "和Stussy在同一条街，基本不用排队，款式偏常规，旁边就是LV；店员耐心", "apgujeong-sinsa", "狎鸥亭罗德奥 / 新沙｜압구정로데오역 일대", "12月6日", "https://www.google.com/maps/search/?api=1&query=Supreme%20Seoul%20Apgujeong", "2.9", "Google Maps 搜索结果；2026-11 查询", "Supreme Seoul Apgujeong"], ["Palace Seoul（狎鸥亭）", "Palace 압구정", "活动/购物", "随便进不用等，款式多，有Nike联名；2楼有大公仔可以拍照", "apgujeong-sinsa", "狎鸥亭罗德奥 / 新沙｜압구정로데오역 일대", "12月6日", "https://www.google.com/maps/search/?api=1&query=Palace%20Seoul%20Apgujeong", "", "尚未核实；点击 Google Maps 查看最新评分", "Palace Seoul Apgujeong"], ["The North Face White Label 明洞新世界百货", "신세계백화점 본점 노스페이스 화이트라벨", "活动/购物", "百货里的折扣区比旗舰店划算：黑标约有30%到40%折扣，叠加金卡再打折，还能退税", "myeongdong", "明洞 / 新世界百货｜서울 중구 소공로 63", "12月5日", "https://www.google.com/maps/search/?api=1&query=The%20North%20Face%20White%20Label%20Shinsegae%20Department%20Store%20Main%20Branch%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "The North Face White Label Shinsegae Department Store Main Branch Seoul"], ["汝矣岛现代百货（北面白标+Carhartt）", "더현대 서울 노스페이스 화이트라벨", "活动/购物", "4楼北面白标，店员会说英语和中文，款式在国内少见；Carhartt也在同一栋三层楼里。汝矣岛已收录：MUTAN、NOCT", "yeouido-hyundai", "汝矣岛｜서울 영등포구 여의대로 108", "灵活安排", "https://www.google.com/maps/search/?api=1&query=The%20Hyundai%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "The Hyundai Seoul"], ["The North Face 汉南店", "노스페이스 한남 이태원로 227", "活动/购物", "偶尔有VENTUS限定发售，现场排队、限购一件。笔记里写的区名是성북구，但汉南洞属于龙山区，请到地图上核对位置", "hannam", "汉南洞｜노스페이스 한남 이태원로 227", "灵活安排", "https://www.google.com/maps/search/?api=1&query=The%20North%20Face%20Hannam%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "The North Face Hannam Seoul"], ["The North Face 明洞旗舰店（4层）/ 东大门专门店", "노스페이스 명동 / 노스페이스 동대문", "活动/购物", "款式最全，支持现场退税", "myeongdong", "明洞 / 东大门（两家分店，需选定）｜노스페이스 명동 / 노스페이스 동대문", "灵活安排", "https://www.google.com/maps/search/?api=1&query=The%20North%20Face%20Myeongdong%20Flagship%20Store%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "The North Face Myeongdong Flagship Store Seoul"], ["ATiissu（狎鸥亭）", "ATiissu 압구정", "活动/购物", "Gentle Monster 旗下，主打设计感帽子和包；狎鸥亭店人相对少，购物体验更好", "apgujeong-sinsa", "狎鸥亭罗德奥 / 新沙｜압구정로데오역 일대", "12月6日", "https://www.google.com/maps/search/?api=1&query=ATiissu%20Apgujeong%20Seoul", "4.4", "Google 评分；2026-11 查询", "ATiissu Apgujeong Seoul"], ["Sineon（狎鸥亭）", "서울 강남구 압구정로42길 42", "活动/购物", "少女风服装，Jennie也穿过的品牌", "apgujeong-sinsa", "狎鸥亭罗德奥 / 新沙｜압구정로데오역 일대", "12月6日", "https://www.google.com/maps/search/?api=1&query=Sineon%20Apgujeong%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "Sineon Apgujeong Seoul"], ["Atelier Nain 旗舰店（狎鸥亭）", "서울 강남구 압구정로48길 39", "活动/购物", "法式简约风服装，适合通勤", "apgujeong-sinsa", "狎鸥亭罗德奥 / 新沙｜압구정로데오역 일대", "12月6日", "https://www.google.com/maps/search/?api=1&query=Atelier%20Nain%20Apgujeong%20Flagship%20Store%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "Atelier Nain Apgujeong Flagship Store Seoul"], ["VIVAIA（新沙）", "서울 강남구 언주로168길 38", "活动/购物", "芭蕾风平底鞋，好穿又好看", "apgujeong-sinsa", "狎鸥亭罗德奥 / 新沙｜압구정로데오역 일대", "12月6日", "https://www.google.com/maps/search/?api=1&query=VIVAIA%20Sinsa%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "VIVAIA Sinsa Seoul"], ["Rockfish 락피쉬웨더웨어（新沙/狎鸥亭一带）", "락피쉬웨더웨어 신사", "活动/购物", "韩国本土热门鞋履品牌，主打芭蕾风、雨靴；笔记里位置没写全，到地图上确认", "apgujeong-sinsa", "狎鸥亭罗德奥 / 新沙｜압구정로데오역 일대", "12月6日", "https://www.google.com/maps/search/?api=1&query=Rockfish%20Weatherwear%20Sinsa%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "Rockfish Weatherwear Sinsa Seoul"], ["Reqins（西村/景福宫附近）", "서울 종로구 자하문로 38 2층", "活动/购物", "芭蕾舞鞋，颜色很多但容易断码，建议早点去", "seochon", "西村 / 景福宫附近｜서울 종로구 자하문로 38 2층", "12月5日", "https://www.google.com/maps/search/?api=1&query=Reqins%20Seochon%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "Reqins Seochon Seoul"], ["Comptoir de mirabelle（西村/景福宫附近）", "서울 종로구 자하문로12길 11-14", "活动/购物", "家居店和咖啡；旁边有很多家居店和咖啡屋，适合悠闲逛一个下午", "seochon", "西村 / 景福宫附近｜서울 종로구 자하문로12길 11-14", "12月5日", "https://www.google.com/maps/search/?api=1&query=Comptoir%20de%20Mirabelle%20Seochon%20Seoul", "", "尚未核实；点击 Google Maps 查看最新评分", "Comptoir de Mirabelle Seochon Seoul"]];
+
 fetch("Seoulrestaurants.csv",{cache:"no-cache"})
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(t => {
@@ -442,12 +476,30 @@ fetch("Seoulrestaurants.csv",{cache:"no-cache"})
       .map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||"", r[4]||"", r[5]||"", r[6]||""])
       .filter(r => r[0].trim() && !r[2].startsWith("住宿/") && !r[2].startsWith("活动"));
     setup();
-    setupShop(parseCSV(t).slice(1).map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||"", r[4]||"", r[5]||"", r[6]||"", r[7]||"", r[8]||"", r[9]||""]).filter(r => r[0].trim() && (r[2]==="活动/购物" || r[2].startsWith("购物"))));
+    setupShop(parseCSV(t).slice(1).map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||"", r[4]||"", r[5]||"", r[6]||"", r[7]||"", r[8]||"", r[9]||"", r[10]||""]).filter(r => r[0].trim() && (r[2]==="活动/购物" || r[2].startsWith("购物"))));
+    // A deep link may be opened before CSV loading finishes; scroll once targets exist.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (location.hash) {
+        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) target.scrollIntoView({behavior:"auto", block:"start"});
+      }
+    }));
   })
   .catch(() => {
+    // When opened as file://, browsers block fetch() for local CSV files.
+    // Keep the shopping area available from the embedded fallback data,
+    // so links such as #shop-seochon always have a real target.
+    setupShop(SHOP_FALLBACK);
     document.getElementById("total").textContent = "0";
-    emptyEl.textContent = "餐厅清单没有加载出来。请确认 seoul 文件夹里有 Seoulrestaurants.csv，并且是在网站上打开（不是直接双击本地文件）。";
+    emptyEl.textContent = "本地预览模式：浏览器限制读取同目录 CSV，因此餐厅搜索暂不可用；购物区域仍可正常查看。上传到 GitHub Pages 后，餐厅清单也会正常加载。";
     emptyEl.hidden = false;
+    const scrollToHash = () => {
+      if (location.hash) {
+        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) target.scrollIntoView({behavior:"auto", block:"start"});
+      }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(scrollToHash));
   });
 </script>
 </body>
