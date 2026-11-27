@@ -100,6 +100,10 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
 .shop-session h3{font:700 21px/1.35 var(--serif);margin:0 0 4px}
 .shop-session .session-meta{font-size:13px;color:var(--muted);margin:0 0 10px}
 .shop-session .list{margin-top:8px}
+.shop-rating{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.shop-rating b{color:var(--ink)}
+.shop-rating .star{color:#D69B27}
+.shop-session .list li{align-items:center}
 .shop-tip{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 14px}
 .shop-tip h3{font:700 20px/1.35 var(--serif);margin:0 0 8px}
 .shop-tip li{margin:6px 0}
@@ -180,7 +184,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
 
 <section id="shop">
   <h2>购物</h2>
-  <p class="sub">按区域和实际地址拆分成独立购物段。每日行程里的快捷入口可以直接跳到对应区域；每家店都可打开 Google / Naver 地图。</p>
+  <p class="sub">按区域和实际地址拆分成独立购物段。每日行程里的快捷入口可以直接跳到对应区域；Google Maps 链接按店名和分店定位；已核实的 Google 评分会标出，未核实的请点进地图查看实时评分。</p>
   <div id="shopSessions"></div>
   <div class="shop-tip">
     <h3>购物顺序：先比免税店，再逛专卖店 / 百货</h3>
@@ -406,10 +410,15 @@ function setupShop(rows){
     card.append(el("h3",{text:meta[0]}),el("p",{class:"session-meta",text:meta[1]}));
     if(group[0][5]) card.append(el("p",{class:"session-meta",text:"区域 / 地址参考："+group[0][5]}));
     const ul=el("ul",{class:"list"});
-    group.forEach(r=>ul.append(el("li",{},[
-      el("span",{class:"n",text:r[0]}),goLink(r[1]||r[0]),
-      ...(r[3]?[el("span",{class:"note",text:r[3]} )]:[])
-    ])));
+    group.forEach(r=>{
+      const title=el("span",{class:"n"});
+      title.append(r[0]);
+      if(r[8]) title.append(el("span",{class:"shop-rating",title:r[9]||"Google Maps评分"},[el("span",{class:"star",text:"★"}),el("b",{text:r[8]}),"/5"]));
+      const links=el("span",{class:"golinks"});
+      const mapUrl=r[7]||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r[0]+" Seoul"));
+      links.append(el("a",{href:mapUrl,target:"_blank",rel:"noopener",text:"Google Maps 店铺"}),nvLink(r[1]||r[0]));
+      ul.append(el("li",{},[title,links,...(r[3]?[el("span",{class:"note",text:r[3]} )]:[]),...(r[9]?[el("span",{class:"note",text:r[9]} )]:[])]));
+    });
     card.append(ul); root.append(card); return card;
   }));
 }
@@ -433,7 +442,7 @@ fetch("Seoulrestaurants.csv",{cache:"no-cache"})
       .map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||"", r[4]||"", r[5]||"", r[6]||""])
       .filter(r => r[0].trim() && !r[2].startsWith("住宿/") && !r[2].startsWith("活动"));
     setup();
-    setupShop(parseCSV(t).slice(1).map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||"", r[4]||"", r[5]||"", r[6]||""]).filter(r => r[0].trim() && (r[2]==="活动/购物" || r[2].startsWith("购物"))));
+    setupShop(parseCSV(t).slice(1).map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||"", r[4]||"", r[5]||"", r[6]||"", r[7]||"", r[8]||"", r[9]||""]).filter(r => r[0].trim() && (r[2]==="活动/购物" || r[2].startsWith("购物"))));
   })
   .catch(() => {
     document.getElementById("total").textContent = "0";
