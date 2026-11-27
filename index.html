@@ -185,6 +185,8 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
 <section id="shop">
   <h2>购物</h2>
   <p class="sub">完整保留购物店铺清单，并按区域分组展示；每个区域内仍有和餐厅清单类似的逐店列表、地址/备注、Google Maps 与 Naver Maps 链接及评分。每日行程里的快捷入口可跳到对应区域。</p>
+  <p class="count" id="shoptotal" aria-live="polite">0 个购物地点</p>
+  <p class="empty" id="shopempty" hidden>购物清单暂时没有内容。</p>
   <div id="shopSessions"></div>
   <div class="shop-tip">
     <h3>购物顺序：先比免税店，再逛专卖店 / 百货</h3>
@@ -379,13 +381,19 @@ let FOOD = [];
 const list = document.getElementById("list"), chipsEl = document.getElementById("chips");
 const qEl = document.getElementById("q"), countEl = document.getElementById("count"), emptyEl = document.getElementById("empty");
 let active = "全部";
-function goLink(q){ const w = el("span",{class:"golinks"}); w.append(link("谷歌地图",q), nvLink(q)); return w; }
+function goLink(googleName, naverQuery){
+  const w = el("span",{class:"golinks"});
+  // Google Maps uses the restaurant/business name, not the address column.
+  // Naver can keep using the Korean address/search term for more precise local results.
+  w.append(link("谷歌地图",googleName), nvLink(naverQuery || googleName));
+  return w;
+}
 function render(){
   const kw = qEl.value.trim().toLowerCase();
   const rows = FOOD.filter(r => (active==="全部"||r[2]===active) && (!kw || r.join(" ").toLowerCase().includes(kw)));
   list.replaceChildren(...rows.map(r => el("li",{},[
     el("span",{class:"n",text:r[0]}),
-    goLink(r[1] || r[0]),
+    goLink(r[0], r[1] || r[0]),
     ...(r[2]||r[3] ? [el("span",{class:"note",text:[r[2],r[3]].filter(Boolean).join("：")})] : [])
   ])));
   countEl.textContent = `显示 ${rows.length} 家`;
