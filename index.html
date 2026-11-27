@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首尔五天</title>
+<style>
+:root{
+  --bg:#EEF2F4; --surface:#FFFFFF; --ink:#16233B; --muted:#5B677A; --line:#D3DAE2;
+  --me:#16233B; --me-ink:#FFFFFF; --friend:#EE9AA8; --friend-ink:#3A0F18; --link:#2E6B5C; --chip:#E1E8ED;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;
+  --sans:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1626; --surface:#17213A; --ink:#E8EDF5; --muted:#9AA7BC; --line:#2A3652;
+    --me:#7FA6F5; --me-ink:#0B1226; --friend:#F0A3B0; --friend-ink:#3A0F18; --link:#7CC4AE; --chip:#222E4A;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1626; --surface:#17213A; --ink:#E8EDF5; --muted:#9AA7BC; --line:#2A3652;
+  --me:#7FA6F5; --me-ink:#0B1226; --friend:#F0A3B0; --friend-ink:#3A0F18; --link:#7CC4AE; --chip:#222E4A;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--friend);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header.hero{padding:56px 0 28px}
+h1{font:700 clamp(34px,8vw,60px)/1.15 var(--serif);margin:0 0 12px;letter-spacing:.02em}
+.lede{color:var(--muted);margin:0;max-width:34em}
+nav.top{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;font-size:15px}
+
+/* two travellers ribbon */
+.ribbon{margin:28px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 14px 18px}
+.rgrid{display:grid;grid-template-columns:64px repeat(5,1fr);gap:8px 4px;align-items:center}
+.rgrid .d{font-size:13px;color:var(--muted);text-align:center;line-height:1.3}
+.rgrid .d b{display:block;font:700 18px/1.2 var(--serif);color:var(--ink)}
+.rgrid .who{font-size:13px;color:var(--muted)}
+.bar{border-radius:5px;padding:5px 8px;font-size:12.5px;line-height:1.35;min-height:34px;display:flex;align-items:center}
+.bar.me{background:var(--me);color:var(--me-ink)}
+.bar.fly{background:transparent;color:var(--ink);border:2px dashed var(--me);font-weight:600}
+.bar.friend{background:var(--friend);color:var(--friend-ink)}
+.bar.together{border:2px solid var(--friend);color:var(--ink);justify-content:center;background:transparent}
+.rnote{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+section{padding:36px 0 8px}
+h2{font:700 28px/1.3 var(--serif);margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+
+/* days */
+.day{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:0 0 14px;overflow:hidden}
+.day>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.day>summary::-webkit-details-marker{display:none}
+.day>summary::after{content:"＋";margin-left:auto;color:var(--muted);font-size:18px}
+.day[open]>summary::after{content:"－"}
+.date{font:700 24px/1.2 var(--serif)}
+.wk{color:var(--muted);font-size:14px}
+.theme{font-size:15px}
+.items{padding:0 18px 14px;margin:0;list-style:none}
+.items li{display:grid;grid-template-columns:68px 1fr;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.t{color:var(--muted);font-size:14px}
+.items .what{margin:0}
+.items small{display:block;color:var(--muted);font-size:14px;line-height:1.55;margin-top:2px}
+.tag{display:inline-block;font-size:12px;background:var(--chip);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.tag.warn{background:var(--friend);color:var(--friend-ink)}
+
+/* map */
+.mapbox{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.mapbox iframe{display:block;width:100%;height:560px;max-height:75vh;min-height:360px;border:0}
+.maplink{margin:10px 0 0;font-size:14px;color:var(--muted)}
+
+/* food list */
+.tools{display:flex;flex-direction:column;gap:12px;margin:0 0 14px}
+input[type=search]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--muted);font-size:14px}
+.list{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+.list li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.list .n{font-weight:600}
+.list .c{color:var(--muted);font-size:13px}
+.list .note{grid-column:1/-1;color:var(--muted);font-size:14.5px;line-height:1.6}
+.golinks{display:flex;gap:12px;font-size:14px;white-space:nowrap;align-items:baseline}
+.nv{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;text-decoration:none;white-space:nowrap}
+.golinks .nv{margin-left:0;font-size:13px;padding:0 6px}
+.empty{padding:24px 0;color:var(--muted)}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
+@media (max-width:560px){
+  .rgrid{grid-template-columns:44px repeat(5,1fr)}
+  .bar{font-size:11.5px;padding:4px 5px}
+  .items li{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>首尔五天</h1>
+  <p class="lede">12月4日至8日。Shuai 第一次去首尔：第一天理发，7日去皮肤科，中间补上景福宫、明洞、南山这些第一次一定要去的地方。</p>
+  <nav class="top" aria-label="页面导航">
+    <a href="#book">预约</a><a href="#flights">航班</a><a href="#days">每日行程</a><a href="#map">地图</a><a href="#food">餐厅清单</a><a href="#shop">购物</a>
+  </nav>
+
+  <div class="ribbon" role="img" aria-label="五天概览：12月4日抵达并理发；5日景福宫、北村、明洞；6日汉南洞、南山；7日11点皮肤科、东大门；8日逛弘大后返程。">
+    <div class="rgrid">
+      <div></div>
+      <div class="d"><b>4</b>周五</div><div class="d"><b>5</b>周六</div><div class="d"><b>6</b>周日</div><div class="d"><b>7</b>周一</div><div class="d"><b>8</b>周二</div>
+      <div class="who">Shuai</div>
+      <div class="bar fly" style="min-height:70px">ZH633<br>抵达<br>理发</div>
+      <div class="bar me" style="min-height:70px">景福宫<br>北村<br>明洞</div>
+      <div class="bar me" style="min-height:70px">汉南洞<br>南山</div>
+      <div class="bar friend" style="min-height:70px">11:00<br>皮肤科<br>东大门</div>
+      <div class="bar fly" style="min-height:70px">弘大<br>ZH632<br>返程</div>
+    </div>
+    <p class="rnote">虚线是航班，粉色是已经约好的预约。</p>
+  </div>
+</header>
+
+<section id="book">
+  <h2>预约</h2>
+  <p class="sub">要提前订好或已经订好的事。</p>
+  <div class="day" style="padding:6px 18px 14px"><ul class="items" id="reslist" style="padding:0"></ul></div>
+</section>
+
+<section id="flights">
+  <h2>航班</h2>
+  <p class="sub">时间均为当地时间。时刻来自公开的时刻表，请以订单和值机信息为准。</p>
+  <div class="day" style="padding:6px 18px 14px">
+    <ul class="items" style="padding:0">
+      <li style="border-top:0"><span class="t">去程</span><p class="what"><b>ZH633</b> 深圳宝安 T3 → 仁川 ICN T1<small>12月4日（周五）09:40 起飞<br>12月4日（周五）14:15 到达</small></p></li>
+      <li><span class="t">返程</span><p class="what"><b>ZH632</b> 仁川 ICN T1 → 深圳宝安 T3<small>12月8日（周二）17:45 起飞<br>12月8日（周二）20:35 到达</small></p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="days">
+  <h2>每日行程</h2>
+  <p class="sub">点开某一天查看细节。每个地点都能直接跳到谷歌地图。</p>
+  <div id="daylist"></div>
+</section>
+
+<section id="map">
+  <h2>地图</h2>
+  <p class="sub">所有想去的店和地点都标在这张图里，手机上可以在谷歌地图 App 中打开。</p>
+  <div class="mapbox">
+    <iframe src="https://www.google.com/maps/d/embed?mid=1qMX9NcRWo_NtN7Hy62et8xD79ZRSC6Q&amp;ehbc=2E312F" title="首尔旅行地图" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+  <p class="maplink">韩国境内 Naver 地图的店铺信息通常更全。下面的行程和餐厅清单里，每个地点旁边的“네이버”会直接在 Naver 地图中搜索该店。Naver 没有谷歌那样的嵌入式地图，所以这里只放链接。<span id="nvlist" hidden> <a id="nvlistlink" target="_blank" rel="noopener">打开我的 Naver 收藏夹</a></span></p>
+  <p class="maplink">地图没有显示？<a href="https://www.google.com/maps/d/viewer?mid=1qMX9NcRWo_NtN7Hy62et8xD79ZRSC6Q" target="_blank" rel="noopener">在谷歌地图中打开</a></p>
+</section>
+
+<section id="food">
+  <h2>餐厅清单</h2>
+  <p class="sub">共 <span id="total"></span> 家。可以搜店名、菜名，或按类型筛选。</p>
+  <div class="tools">
+    <input type="search" id="q" placeholder="搜索，例如：参鸡汤、弘大、冷面" aria-label="搜索餐厅">
+    <div class="chips" id="chips" role="group" aria-label="按类型筛选"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+  <ul class="list" id="list"></ul>
+  <p class="empty" id="empty" hidden>没有匹配的店，换个关键词试试。</p>
+</section>
+
+<section id="shop">
+  <h2>购物</h2>
+  <p class="sub">想逛的店，共 <span id="shoptotal">0</span> 处。数据和餐厅清单在同一个 CSV 里，分类写成“活动/购物”的行会显示在这里。</p>
+  <ul class="list" id="shoplist"></ul>
+  <p class="empty" id="shopempty" hidden>还没有购物的地点。</p>
+</section>
+
+
+
+<footer>最后更新 2026年11月27日。行程是草稿，随时会调整。</footer>
+</div>
+
+<script>
+/* Naver 地图里分享出来的收藏夹链接（可选），填在引号里就会显示在地图下方 */
+const NAVER_LIST_URL = "";
+if (NAVER_LIST_URL) { const a = document.getElementById("nvlistlink"); a.href = NAVER_LIST_URL; document.getElementById("nvlist").hidden = false; }
+
+/* ===== 行程在这里改：每天一项，items 里每条一个安排 ===== */
+const DAYS = [
+  { date:"12月4日", wk:"周五", theme:"到达、理发、晚饭", open:true,
+    items:[
+      { t:"09:40", text:"ZH633 从深圳起飞，14:15 到仁川 T1" },
+      { t:"下午", text:"入境后去住处放行李", note:"仁川机场到首尔市区约 1 小时，第一次可以直接打车或坐机场铁路（AREX）。" },
+      { t:"傍晚", text:"理发（店和时间待定）", note:"Jo 在 12/4 前预约。14:15 落地，预约建议排在 17:30 之后；剪发通常 1 到 2 小时，烫染更久，预约时先问清楚。" },
+      { t:"晚上", text:"离住处近的话就在附近吃，弘大一带可选：", picks:[
+        { n:"육전국밥（弘大店）", q:"육전국밥 홍대" },
+        { n:"홍대족발（弘大）", q:"홍대족발" },
+        { n:"솔솥 Solsot（弘大）", q:"솔솥 홍대" } ]}
+    ]},
+  { date:"12月5日", wk:"周六", theme:"第一次首尔：景福宫、北村、仁寺洞、明洞",
+    items:[
+      { t:"上午", text:"景福宫", place:"景福宫", q:"경복궁", note:"周二闭馆，所以放在周六。冬天风大，穿厚一点。" },
+      { t:"中午", text:"北村和三清洞，午饭吃面片汤", place:"北村韩屋村", q:"북촌한옥마을", picks:[
+        { n:"삼청동수제비 三清洞面片汤", q:"삼청동수제비" } ]},
+      { t:"下午", text:"安国、仁寺洞逛街和小吃", place:"仁寺洞", q:"인사동", note:"这天走路多，累了就把北村和仁寺洞二选一。", picks:[
+        { n:"Garlic Boy 갈릭보이（安国店）", q:"갈릭보이 안국" } ]},
+      { t:"傍晚", text:"明洞逛街，圣诞装饰最热闹的时候", place:"明洞", q:"명동", note:"新世界百货、Olive Young 都在明洞。" },
+      { t:"晚饭", text:"明洞吃饭，选一家：", picks:[
+        { n:"명동교자 明洞饺子 本店", q:"명동교자 본점" },
+        { n:"함초간장게장 咸草酱蟹", q:"함초간장게장 명동" },
+        { n:"황금목장 黄金牧场 明洞本店", q:"황금목장 명동본점", warn:"营业到凌晨3点，适合吃夜宵" } ]}
+    ]},
+  { date:"12月6日", wk:"周日", theme:"汉南洞、梨泰院、南山首尔塔",
+    items:[
+      { t:"上午", text:"汉南洞逛店、喝咖啡", place:"汉南洞", q:"한남동", note:"设计师品牌和 FOLNUA 在汉南洞。想看北面可以去汉南店，偶尔有限定发售，要排队。", picks:[
+        { n:"The North Face 汉南店", q:"노스페이스 한남 이태원로 227" } ]},
+      { t:"中午", text:"梨泰院一带午饭，现场挑一家" },
+      { t:"下午", text:"南山首尔塔，等日落和夜景", place:"N首尔塔", q:"N서울타워", note:"冬天日落早，山上风大。上山的缆车和公交运营时间，去之前查一下。" },
+      { t:"晚饭", text:"下山后回汉南洞吃酱蟹", picks:[
+        { n:"장지녕간장게장 汉南洞店", q:"장지녕간장게장 한남동점" } ]}
+    ]},
+  { date:"12月7日", wk:"周一", theme:"皮肤科、东大门",
+    items:[
+      { t:"10:40", text:"到清凉里，11:00 预约皮肤科", place:"德希尔 THE HEAL 皮肤科（东大门店）", q:"서울특별시 동대문구 왕산로36길 6 힐스테이트 청량리 더퍼스트 2F", note:"清凉里站 6号出口，步行约 3 分钟。治疗后的注意事项（防晒、护肤、能不能洗澡泡汤）以医生说明为准。" },
+      { t:"午饭", text:"东大门吃一整只鸡的锅", note:"地铁约十几分钟，出发前在地图上查路线。", picks:[
+        { n:"진옥화할매원조닭한마리", q:"진옥화할매원조닭한마리" } ]},
+      { t:"下午", text:"东大门设计广场（DDP）和东大门逛街", place:"东大门设计广场 DDP", q:"동대문디자인플라자", picks:[
+        { n:"The North Face 东大门专门店", q:"노스페이스 동대문" } ]},
+      { t:"晚上", text:"广藏市场吃小吃，离东大门近", place:"广藏市场", q:"광장시장", picks:[
+        { n:"순희네 빈대떡（绿豆煎饼）", q:"광장시장 순희네 빈대떡" },
+        { n:"母女紫菜包饭 모녀김밥", q:"광장시장 모녀김밥" } ]}
+    ]},
+  { date:"12月8日", wk:"周二", theme:"最后半天，ZH632 返程",
+    items:[
+      { t:"上午", text:"麻浦早午餐", picks:[
+        { n:"Yeonjuvin's Affair（麻浦）", q:"Yeonjuvin's Affair 마포" } ]},
+      { t:"中午", text:"弘大最后逛一圈", place:"MUSINSA STORE 弘大", q:"서울 마포구 양화로 164", picks:[
+        { n:"MUSINSA KICKS 弘大", q:"서울 마포구 홍익로 29" } ]},
+      { t:"13:00", text:"从弘大入口站坐机场铁路（AREX）去仁川", note:"普通列车约一小时，出发前查最新班次。17:45 起飞，建议 14:45 前到机场。" },
+      { t:"机场", text:"T1 吃一顿再走", picks:[
+        { n:"Matina贵宾厅（T1）", q:"인천공항 T1 마티나 라운지" } ]},
+      { t:"17:45", text:"ZH632 从仁川起飞，20:35 到深圳" }
+    ]}
+];
+
+const gm = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const el = (tag, attrs={}, kids=[]) => {
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) { if (k==="text") e.textContent=v; else e.setAttribute(k,v); }
+  (Array.isArray(kids)?kids:[kids]).forEach(c => e.append(c));
+  return e;
+};
+const nm = q => "https://map.naver.com/p/search/" + encodeURIComponent(q);
+const nvLink = q => el("a",{class:"nv",href:nm(q),target:"_blank",rel:"noopener",title:"在 Naver 地图中搜索",text:"네이버"});
+const link = (text,q) => el("a",{href:gm(q),target:"_blank",rel:"noopener",text});
+const linkBoth = (text,q) => { const f = document.createDocumentFragment(); f.append(link(text,q), nvLink(q)); return f; };
+
+const RES = [
+  { d:"12月4日", title:"理发", tag:"待预约", warn:true,
+    lines:["Jo 在 12/4 前预约。","ZH633 14:15 落地，预约建议排在 17:30 之后，给入境和路上留足时间。","剪发通常 1 到 2 小时，烫染更久，预约时先问清楚。店名和时间定下来后补在这里。"] },
+  { d:"12月7日 11:00", title:"德希尔 THE HEAL 皮肤科医院（东大门店）", tag:"已预约",
+    lines:["首尔特别市东大门区旺山路36街6号 Hillstate 清凉里 The First 2楼","서울특별시 동대문구 왕산로36길 6 힐스테이트 청량리 더퍼스트 2F","地铁：清凉里站 6号出口，步行约 3 分钟。建议提前 15 分钟到。"],
+    q:"서울특별시 동대문구 왕산로36길 6 힐스테이트 청량리 더퍼스트 2F" }
+];
+const rl = document.getElementById("reslist");
+RES.forEach(r => {
+  const body = el("p",{class:"what"});
+  body.append(el("b",{text:r.title}), el("span",{class:"tag"+(r.warn?" warn":""),text:r.tag}));
+  const sm = el("small");
+  r.lines.forEach((l,i) => { if (i) sm.append(el("br")); sm.append(l); });
+  if (r.q) { sm.append(el("br")); sm.append(linkBoth("在地图中查看", r.q)); }
+  body.append(sm);
+  rl.append(el("li",{},[el("span",{class:"t",text:r.d}), body]));
+});
+
+const dl = document.getElementById("daylist");
+DAYS.forEach(d => {
+  const det = el("details",{class:"day"});
+  if (d.open) det.setAttribute("open","");
+  det.append(el("summary",{},[
+    el("span",{class:"date",text:d.date}), el("span",{class:"wk",text:d.wk}), el("span",{class:"theme",text:d.theme})
+  ]));
+  const ul = el("ul",{class:"items"});
+  d.items.forEach(it => {
+    const body = el("p",{class:"what"});
+    body.append(it.text);
+    if (it.place) { body.append(" "); body.append(linkBoth(it.place,it.q)); }
+    if (it.note || it.picks) {
+      const s = el("small");
+      if (it.note) s.append(it.note);
+      if (it.picks) it.picks.forEach((p,i) => {
+        s.append(el("br"));
+        s.append(linkBoth(p.n,p.q));
+        if (p.warn) s.append(el("span",{class:"tag warn",text:p.warn}));
+      });
+      body.append(s);
+    }
+    ul.append(el("li",{},[el("span",{class:"t",text:it.t}), body]));
+  });
+  det.append(ul);
+  dl.append(det);
+});
+
+/* ===== 餐厅清单：数据在同目录的 Seoulrestaurants.csv，加新店就在那个文件里加一行 ===== */
+/* 列：地点名称, 地址或地图搜索词, 分类, 推荐点餐 / 看点。分类以“住宿/”或“活动”开头的行不会出现在清单里。 */
+function parseCSV(text){
+  const rows=[]; let row=[], cell="", q=false;
+  if (text.charCodeAt(0)===0xFEFF) text=text.slice(1);
+  for (let i=0;i<text.length;i++){
+    const c=text[i];
+    if (q){
+      if (c==='"'){ if (text[i+1]==='"'){ cell+='"'; i++; } else q=false; }
+      else cell+=c;
+    } else if (c==='"') q=true;
+    else if (c===","){ row.push(cell); cell=""; }
+    else if (c==="\n" || c==="\r"){ if (c==="\r" && text[i+1]==="\n") i++; row.push(cell); rows.push(row); row=[]; cell=""; }
+    else cell+=c;
+  }
+  if (cell!=="" || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+let FOOD = [];
+const list = document.getElementById("list"), chipsEl = document.getElementById("chips");
+const qEl = document.getElementById("q"), countEl = document.getElementById("count"), emptyEl = document.getElementById("empty");
+let active = "全部";
+function goLink(q){ const w = el("span",{class:"golinks"}); w.append(link("谷歌地图",q), nvLink(q)); return w; }
+function render(){
+  const kw = qEl.value.trim().toLowerCase();
+  const rows = FOOD.filter(r => (active==="全部"||r[2]===active) && (!kw || r.join(" ").toLowerCase().includes(kw)));
+  list.replaceChildren(...rows.map(r => el("li",{},[
+    el("span",{class:"n",text:r[0]}),
+    goLink(r[1] || r[0]),
+    ...(r[2]||r[3] ? [el("span",{class:"note",text:[r[2],r[3]].filter(Boolean).join("：")})] : [])
+  ])));
+  countEl.textContent = `显示 ${rows.length} 家`;
+  emptyEl.textContent = "没有匹配的店，换个关键词试试。";
+  emptyEl.hidden = rows.length>0;
+}
+function setupShop(rows){
+  const ul = document.getElementById("shoplist");
+  document.getElementById("shoptotal").textContent = rows.length;
+  document.getElementById("shopempty").hidden = rows.length>0;
+  ul.replaceChildren(...rows.map(r => el("li",{},[
+    el("span",{class:"n",text:r[0]}),
+    goLink(r[1] || r[0]),
+    ...(r[3] ? [el("span",{class:"note",text:r[3]})] : [])
+  ])));
+}
+function setup(){
+  document.getElementById("total").textContent = FOOD.length;
+  const counts = FOOD.reduce((a,r)=>(a[r[2]]=(a[r[2]]||0)+1,a),{});
+  const cats = ["全部", ...Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(x=>x[0])];
+  chipsEl.replaceChildren();
+  cats.forEach(c => {
+    const b = el("button",{class:"chip",type:"button","aria-pressed":c===active?"true":"false",text:c});
+    b.addEventListener("click",()=>{ active=c; [...chipsEl.children].forEach(x=>x.setAttribute("aria-pressed",x.textContent===c?"true":"false")); render(); });
+    chipsEl.append(b);
+  });
+  render();
+}
+qEl.addEventListener("input",render);
+fetch("Seoulrestaurants.csv",{cache:"no-cache"})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => {
+    FOOD = parseCSV(t).slice(1)
+      .map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||""])
+      .filter(r => r[0].trim() && !r[2].startsWith("住宿/") && !r[2].startsWith("活动"));
+    setup();
+    setupShop(parseCSV(t).slice(1).map(r => [r[0]||"", r[1]||"", r[2]||"", r[3]||""]).filter(r => r[0].trim() && (r[2]==="活动/购物" || r[2].startsWith("购物"))));
+  })
+  .catch(() => {
+    document.getElementById("total").textContent = "0";
+    emptyEl.textContent = "餐厅清单没有加载出来。请确认 seoul 文件夹里有 Seoulrestaurants.csv，并且是在网站上打开（不是直接双击本地文件）。";
+    emptyEl.hidden = false;
+  });
+</script>
+</body>
+</html>
